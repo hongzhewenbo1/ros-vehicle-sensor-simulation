@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8" />
+  <title>AV SENSOR SIM</title>
+  <!-- Bootstrap 核心 JavaScript 文件所需的jquery文件，1.9.1以上且4以下 -->
+  <!-- <script src="http://ajax.googleapis.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script> -->
+  <script src="../js/jquery.min.js"></script>
+  <!-- 最新版本的 Bootstrap 核心 CSS 文件 -->
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css"
+    integrity="sha384-HSMxcRTRxnN+Bdg0JdbxYKrThecOKuH5zCYotlSAcp1+c8xmyTe9GYg1l9a69psu" crossorigin="anonymous">
+  <!-- 可选的 Bootstrap 主题文件（一般不用引入） -->
+  <!-- <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap-theme.min.css" integrity="sha384-6pzBo3FDv/PJ8r2KRkGHifhEocL+1X2rVCTTkUfGk7/0pbek5mMa1upzvWbrUbOZ" crossorigin="anonymous"> -->
+  <!-- 最新的 Bootstrap 核心 JavaScript 文件 -->
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"
+    integrity="sha384-aJ21OjlMXNL5UyIl/XNwTMqvzeRMZH2w8c5cRVpzpU8Y5bApTppSuUkhZXN0VxHd"
+    crossorigin="anonymous"></script>
+
+  <script src="http://static.robotwebtools.org/EventEmitter2/current/eventemitter2.min.js"></script>
+  <script src="http://static.robotwebtools.org/roslibjs/current/roslib.min.js"></script>
+  <script src="http://static.robotwebtools.org/threejs/current/three.js"></script>
+  <script src="../js/mjpegcanvas.js"></script>
+  <script src="../js/ros3d.js"></script>
+
+  <style>
+    body {
+      background-color: #eee;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(9, 1fr);
+      grid-column-gap: 0px;
+      grid-row-gap: 0px;
+    }
+
+    .select {
+      display: inline-block;
+      width: 350px;
+      height: 35px;
+      position: relative;
+      vertical-align: middle;
+      padding: 0;
+      overflow: hidden;
+      background-color: #828282;
+      color: #fff;
+      border: 1px solid #aaa;
+      text-shadow: none;
+      border-radius: 4px;
+      transition: box-shadow 0.25s ease;
+      z-index: 2;
+    }
+
+    .select option {
+      background: #aaa;
+      text-align: center;
+    }
+
+    .select:hover {
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    }
+
+    .select:before {
+      content: "";
+      position: absolute;
+      width: 0;
+      height: 0;
+      border: 10px solid transparent;
+      border-top-color: #ccc;
+      top: 14px;
+      right: 10px;
+      cursor: pointer;
+      z-index: -2;
+    }
+
+    .select select {
+      cursor: pointer;
+      padding: 10px;
+      width: 100%;
+      border: none;
+      background: transparent;
+    }
+
+    .div1 {
+      grid-area: 1 / 1 / 3 / 6;
+      font-size: 20px;
+      color: #3399ff;
+      width: 100%;
+      text-align: center;
+
+    }
+
+    .div2 {
+      grid-area: 3 / 1 / 7 / 3;
+      text-align: center;
+      margin: 0 auto;
+    }
+
+    。div2 table {
+      float: left;
+      text-align: center;
+      margin: auto;
+    }
+
+    .div2 tr {
+      height: 46px;
+      font-size: 18px;
+    }
+
+    .div2 input {
+      width: 150px;
+    }
+
+    .tb1name {
+      width: 50px;
+    }
+
+    .div3 {
+      grid-area: 7 / 1 / 10 / 3;
+      font-size: 18px;
+      text-align: center;
+      margin: 0 auto;
+    }
+
+    /*.div3 li{*/
+    /*  height:30px;*/
+    /*  margin-right:15%;*/
+    /*  line-height:30px;*/
+    /*  text-align: center;*/
+    /*  font-size: 16px;*/
+    /*}*/
+
+    .li01 {
+      background: #e5e5e5;
+    }
+
+    .li02 {
+      background: #cbcbcb;
+    }
+
+    #sonar_msg {
+      border-collapse: collapse;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    #sonar_msg td {
+      border: 1px solid #666;
+      color: #666;
+      height: 36px;
+      width: 200px;
+    }
+
+    #sonar_msg tr:nth-child(odd) {
+      background: #e5e5e5;
+    }
+
+    #sonar_msg tr:nth-child(even) {
+      background: #cbcbcb;
+    }
+
+
+    .div4 {
+      grid-area: 3 / 3 / 10 / 6;
+      width: 800px;
+      height: 600px;
+      background-color: black;
+      margin-right: 5%;
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <div class="div1">
+    <h1>Autonomous Vehicles Sensor Simulation</h1>
+    <p>Please choose your sensor topic and then get the sensor data.</p>
+    <select name="links" id="links" class="select" onchange="get_current_link()">
+      <option>--choose your sensor link--</option>
+    </select>
+    &emsp;&emsp;&emsp;&emsp;
+    <button onclick="reset()">reset</button>
+    &emsp;&emsp;&emsp;&emsp;
+    <select name="cars" id="cars" class="select" onclick="read_last_car()" onchange="change_car()">
+      <option>--choose your car model--</option>
+      <option>tiguan</option>
+      <option>suv</option>
+      <option>cadillac</option>
+      <option>muscle</option>
+    </select>
+  </div>
+
+  <div class="div2">
+    <table>
+      <tr>
+        <td class="tb1name">x</td>
+        <td><input type="text" id="x" value="0" onchange="mvLink()"></td>
+        <td><button onclick="up(1)">△</button></td>
+        <td><button onclick="down(1)">▽</button></td>
+      </tr>
+      <tr>
+        <td class="tb1name">y</td>
+        <td><input type="text" id="y" value="0" onchange="mvLink()"></td>
+        <td><button onclick="up(2)">△</button></td>
+        <td><button onclick="down(2)">▽</button></td>
+      </tr>
+      <tr>
+        <td class="tb1name">z</td>
+        <td><input type="text" id="z" value="0" onchange="mvLink()"></td>
+        <td><button onclick="up(3)">△</button></td>
+        <td><button onclick="down(3)">▽</button></td>
+      </tr>
+      <tr>
+        <td class="tb1name">roll</td>
+        <td><input type="text" id="roll" value="0" onchange="mvLink()"></td>
+        <td><button onclick="up(4)">△</button></td>
+        <td><button onclick="down(4)">▽</button></td>
+      </tr>
+      <tr>
+        <td class="tb1name">pitch</td>
+        <td><input type="text" id="pitch" value="0" onchange="mvLink()"></td>
+        <td><button onclick="up(5)">△</button></td>
+        <td><button onclick="down(5)">▽</button></td>
+      </tr>
+      <tr>
+        <td class="tb1name">yaw</td>
+        <td><input type="text" id="yaw" value="0" onchange="mvLink()"></td>
+        <td><button onclick="up(6)">△</button></td>
+        <td><button onclick="down(6)">▽</button></td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="div3">
+    <table id="sonar_msg">
+      <tr>
+        <td class="tb2name">sonar_name</td>
+        <td id="sonar_name"></td>
+      </tr>
+      <tr>
+        <td>sequence</td>
+        <td id="seq"></td>
+      </tr>
+      <tr>
+        <td>radiation_type</td>
+        <td id="radiation_type"></td>
+      </tr>
+      <tr>
+        <td>field_of_view</td>
+        <td id="field_of_view"></td>
+      </tr>
+      <tr>
+        <td>min_range</td>
+        <td id="min_range"></td>
+      </tr>
+      <tr>
+        <td>max_range</td>
+        <td id="max_range"></td>
+      </tr>
+      <tr>
+        <td>range</td>
+        <td id="range"></td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="div4" id="viewer"></div>
+
+  <script type="text/javascript">
+    // Connecting to ROS
+    var ros = new ROSLIB.Ros({
+      url: 'ws://localhost:9090'
+    });
+    // console.console.log(url);
+    //判断是否连接成功并输出相应的提示消息到web控制台
+    ros.on('connection', function () {
+      console.log('Connected to websocket server.');
+    });
+
+    ros.on('error', function (error) {
+      console.log('Error connecting to websocket server: ', error);
+    });
+
+    ros.on('close', function () {
+      console.log('Connection to websocket server closed.');
+    });
+
+
+    // variables
+    var px = document.getElementById("x");
+    var py = document.getElementById("y");
+    var pz = document.getElementById("z");
+    var roll = document.getElementById("roll");
+    var pitch = document.getElementById("pitch");
+    var yaw = document.getElementById("yaw");
+
+    var link_names = new Array();
+    var ln = document.getElementById("links");
+    var sonar_sub = "";
+    var last_car ="";
+
+    function readname() {
+      for (var i = 0; i < link_names.length; i++) {
+        var op = document.createElement('option');
+        op.text = link_names[i];
+        op.value = link_names[i];
+        ln.appendChild(op);
+      }
+      op.text = "No base_footprint! Please at least choose one car first!";
+      op.value = "";
+      ln.appendChild(op)
+    }
+
+    // Subscribing to a Topic
+    var link_states_sub = new ROSLIB.Topic({
+      ros: ros,
+      name: '/gazebo/link_states',
+      messageType: 'gazebo_msgs/LinkStates'
+    });
+
+    link_states_sub.subscribe(function (msg) {
+      link_states_sub.unsubscribe()
+      link_names = msg.name
+      readname();
+    });
+
+
+    // Calling a service
+    var rosapi_topics = new ROSLIB.Service({
+      ros: ros,
+      name: '/rosapi/topics',
+      serviceType: 'rosapi/Topics'
+    });
+
+    // rosapi_topics.callService({}, function (result) {
+    //   console.log('Result for service call on ' + result.topics);
+    // });
+
+    var get_link_state = new ROSLIB.Service({
+      ros: ros,
+      name: '/gazebo/get_link_state',
+      serviceType: 'gazebo_msgs/GetLinkState'
+    });
+
+    var set_link_state = new ROSLIB.Service({
+      ros: ros,
+      name: '/gazebo/set_link_state',
+      serviceType: 'gazebo_msgs/SetLinkState'
+    });
+
+    var change_model_srv = new ROSLIB.Service({
+      ros: ros,
+      name: '/change_model',
+      serviceType: 'gazebo_msgs/SpawnModel'
+    });
+
+    var delete_model_srv = new ROSLIB.Service({
+      ros: ros,
+      name: '/gazebo/delete_model',
+      serviceType: 'gazebo_msgs/DeleteModel'
+    });
+
+    function get_link_pose(name_) {
+      get_link_state.callService({ link_name: name_, reference_frame: '' }, function (srv) {
+        var lp = srv.link_state.pose;
+        px.value = lp.position.x.toFixed(3);
+        py.value = lp.position.y.toFixed(3);
+        pz.value = lp.position.z.toFixed(3);
+        var rpy = Quaternion2RPY(lp.orientation)
+        roll.value = rpy[0].toFixed(3);
+        pitch.value = rpy[1].toFixed(3);
+        yaw.value = rpy[2].toFixed(3);
+      });
+    }
+
+    function change_model(name_) {
+      change_model_srv.callService({model_name: name_}, function (srv) { });
+    }
+
+    function delete_model(name_) {
+      delete_model_srv.callService({model_name: name_}, function (srv) { });
+    }
+
+    function set_link_pose(name_, p) {
+      var rqst = {
+        link_state:
+        {
+          link_name: name_,
+          pose: {
+            position: { x: p[0], y: p[1], z: p[2] },
+            orientation: { x: p[3], y: p[4], z: p[5], w: p[6] }
+          },
+          twist: { linear: { x: 0.0, y: 0.0, z: 0.0 }, angular: { x: 0.0, y: 0.0, z: 0.0 } },
+          reference_frame: ''
+        }
+      }
+      set_link_state.callService(rqst, function (srv) { });
+    }
+
+    function get_current_link() {
+      var current_link = document.getElementById("links").value;
+      get_link_pose(current_link);
+      if (current_link.search("cam") != -1) {
+        // cam_name = current_link.replace("tiguan::", "").replace("_link", "");
+        cam_name = current_link.replace("sensors::", "").replace("_link", "");
+        view_cam(cam_name);
+      }
+      else if (current_link.search("laser") != -1) { view_scan() }
+      else if (current_link.search("velodyne") != -1) { view_pcd() }
+      else if (current_link.search("sonar") != -1) {
+        sonar_name = current_link.replace("sensors::", "").replace("_link", "");
+        list_sonar(sonar_name)
+      }
+      else {
+        clear_canvas();
+        sonar_unsub()
+        clear_sonar_msg();
+      }
+    }
+
+    function read_last_car(){
+      last_car = document.getElementById("cars").value;
+    }
+
+    function change_car(){
+      var current_car = document.getElementById("cars").value;
+      if(last_car=="--choose your car model--"){
+        change_model(current_car)
+      }
+      else if(current_car == "--choose your car model--" ){
+        delete_model(last_car)
+      }
+      else{
+        delete_model(last_car)
+        change_model(current_car)
+      }
+      if(current_car=="--choose your car model--" ){
+        ln.lastChild.text = "No base_footprint! Please at least choose one car first!";
+        ln.lastChild.value = "";
+      }
+      else{
+        ln.lastChild.text = current_car + "::base_footprint";
+        ln.lastChild.value = current_car + "::base_footprint";
+      }
+    }
+
+    function up(index) {
+      switch (index) {
+        case 1:
+          px.value = (Number(px.value) + 0.1).toFixed(3);
+          break;
+        case 2:
+          py.value = (Number(py.value) + 0.1).toFixed(3);
+          break;
+        case 3:
+          pz.value = (Number(pz.value) + 0.1).toFixed(3);
+          break;
+        case 4:
+          roll.value = (Number(roll.value) + 0.1).toFixed(3);
+          break;
+        case 5:
+          pitch.value = (Number(pitch.value) + 0.1).toFixed(3);
+          break;
+        case 6:
+          yaw.value = (Number(yaw.value) + 0.1).toFixed(3);
+          break;
+      }
+      mvLink()
+    }
+
+    function down(index) {
+      switch (index) {
+        case 1:
+          px.value = (Number(px.value) - 0.1).toFixed(3);
+          break;
+        case 2:
+          py.value = (Number(py.value) - 0.1).toFixed(3);
+          break;
+        case 3:
+          pz.value = (Number(pz.value) - 0.1).toFixed(3);
+          break;
+        case 4:
+          roll.value = (Number(roll.value) - 0.1).toFixed(3);
+          break;
+        case 5:
+          pitch.value = (Number(pitch.value) - 0.1).toFixed(3);
+          break;
+        case 6:
+          yaw.value = (Number(yaw.value) - 0.1).toFixed(3);
+          break;
+      }
+      mvLink()
+    }
+
+    function mvLink() {
+      var n = document.getElementById("links").value;
+      // console.log(x.value,y.value,z.value);
+      var Q = RPY2Quaternion([roll.value, pitch.value, yaw.value]);
+      // console.log(Q);
+      var lp = [Number(px.value), Number(py.value), Number(pz.value), Q[0], Q[1], Q[2], Q[3]]
+      set_link_pose(n, lp);
+    }
+
+    function reset(){
+      for (var i = 0; i < link_names.length; i++) {
+        var op = document.createElement('option');
+        var name;
+        name = link_names[i]
+        set_link_pose(name,[0,0,0,0,0,0,0])
+      }
+    }
+
+    function Quaternion2RPY(orientation) {
+      var q0 = orientation.w;
+      var q1 = orientation.x;
+      var q2 = orientation.y;
+      var q3 = orientation.z;
+      // Canvas rotation is clock wise and in degrees
+      r = Math.atan2(2 * (q0 * q1 + q2 * q3), 1 - 2 * (q1 * q1 + q2 * q2));
+      p = Math.asin(2 * (q0 * q2 - q1 * q3));
+      y = Math.atan2(2 * (q0 * q3 + q1 * q2), 1 - 2 * (q2 * q2 + q3 * q3)) //* 180.0 / Math.PI;
+      return [r, p, y]
+    }
+
+    function RPY2Quaternion(RPY) {
+      var r = RPY[0]//*Math.PI/180;
+      var p = RPY[1]//*Math.PI/180;
+      var y = RPY[2]//*Math.PI/180;
+      w_ = Math.cos(r / 2) * Math.cos(p / 2) * Math.cos(y / 2) + Math.sin(r / 2) * Math.sin(p / 2) * Math.sin(y / 2);
+      x_ = Math.sin(r / 2) * Math.cos(p / 2) * Math.cos(y / 2) - Math.cos(r / 2) * Math.sin(p / 2) * Math.sin(y / 2);
+      y_ = Math.cos(r / 2) * Math.sin(p / 2) * Math.cos(y / 2) + Math.sin(r / 2) * Math.cos(p / 2) * Math.sin(y / 2);
+      z_ = Math.cos(r / 2) * Math.cos(p / 2) * Math.sin(y / 2) - Math.sin(r / 2) * Math.sin(p / 2) * Math.cos(y / 2);
+      return [x_, y_, z_, w_]
+    }
+
+    function view_cam(tpc_name) {
+      clear_canvas();
+      // Create the main viewer.
+      var viewer = new MJPEGCANVAS.Viewer({
+        divID: 'viewer',
+        host: 'localhost',
+        width: 800,
+        height: 600,
+        topic: tpc_name + "/image_raw",
+        interval: 200
+      });
+    }
+
+    function view_scan() {
+      clear_canvas();
+      // Create the main viewer.
+      var viewer = new ROS3D.Viewer({
+        divID: 'viewer',
+        width: 800,
+        height: 600,
+        antialias: true
+      });
+
+      // Setup a client to listen to TFs.
+      var tfClient = new ROSLIB.TFClient({
+        ros: ros,
+        angularThres: 0.01,
+        transThres: 0.01,
+        rate: 10.0,
+        fixedFrame: '/laser_link'
+      });
+
+      var cloudClient = new ROS3D.PointCloud2({
+        ros: ros,
+        tfClient: tfClient,
+        rootObject: viewer.scene,
+        topic: '/laserPointcloud',
+        material: { size: 0.03, color: 0xff00ff }
+      });
+    }
+
+    function view_pcd() {
+      clear_canvas();
+      // Create the main viewer.
+      var viewer = new ROS3D.Viewer({
+        divID: 'viewer',
+        width: 800,
+        height: 600,
+        antialias: true
+      });
+
+      // Setup a client to listen to TFs.
+      var tfClient = new ROSLIB.TFClient({
+        ros: ros,
+        angularThres: 0.01,
+        transThres: 0.01,
+        rate: 10.0,
+        fixedFrame: '/velodyne_base_link'
+      });
+
+      var cloudClient = new ROS3D.PointCloud2({
+        ros: ros,
+        tfClient: tfClient,
+        rootObject: viewer.scene,
+        topic: '/velodyne_points',
+        material: { size: 0.03, color: 0xff00ff }
+      });
+    }
+
+    function clear_canvas() {
+      var v = document.getElementById("viewer")
+      if (v.childElementCount) {
+        v.innerHTML = ""
+      }
+    }
+
+    function list_sonar(sonar_name) {
+      sonar_unsub();
+      sonar_sub = new ROSLIB.Topic({
+        ros: ros,
+        name: sonar_name,
+        messageType: 'sensor_msgs/Range'
+      });
+
+      sonar_sub.subscribe(function (msg) {
+        // sonar_sub.unsubscribe()
+        // console.log(msg);
+        document.getElementById("sonar_name").innerHTML = msg.header.frame_id;
+        document.getElementById("seq").innerHTML = msg.header.seq;
+        document.getElementById("radiation_type").innerHTML = msg.radiation_type;
+        document.getElementById("field_of_view").innerHTML = msg.field_of_view;
+        document.getElementById("min_range").innerHTML = msg.min_range;
+        document.getElementById("max_range").innerHTML = msg.max_range;
+        document.getElementById("range").innerHTML = msg.range;
+      });
+    }
+
+    function sonar_unsub() {
+      if (sonar_sub != "") { sonar_sub.unsubscribe(); }
+    }
+
+    function clear_sonar_msg() {
+      document.getElementById("sonar_name").innerHTML = ""
+      document.getElementById("seq").innerHTML = ""
+      document.getElementById("radiation_type").innerHTML = ""
+      document.getElementById("field_of_view").innerHTML = ""
+      document.getElementById("min_range").innerHTML = ""
+      document.getElementById("max_range").innerHTML = ""
+      document.getElementById("range").innerHTML = ""
+    }
+    
+
+
+  </script>
+</body>
+
+</html>

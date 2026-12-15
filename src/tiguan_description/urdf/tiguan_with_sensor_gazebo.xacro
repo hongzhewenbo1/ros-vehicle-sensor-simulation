@@ -1,0 +1,118 @@
+<?xml version="1.0"?>
+<robot name="tiguan" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <xacro:include filename="$(find tiguan_description)/urdf/tiguan.urdf" />
+    <xacro:include filename="$(find tiguan_description)/urdf/sensors/VLP-16.urdf.xacro" />
+    <xacro:include filename="$(find tiguan_description)/urdf/sensors/lidar_gazebo.xacro" />
+    <xacro:include filename="$(find tiguan_description)/urdf/sensors/cam_front.xacro" />
+    <xacro:include filename="$(find tiguan_description)/urdf/sensors/cam_front_left.xacro" />
+    <xacro:include filename="$(find tiguan_description)/urdf/sensors/cam_front_right.xacro" />
+    <xacro:include filename="$(find tiguan_description)/urdf/sensors/cam_back.xacro" />
+    <xacro:include filename="$(find tiguan_description)/urdf/sensors/cam_back_left.xacro" />
+    <xacro:include filename="$(find tiguan_description)/urdf/sensors/cam_back_right.xacro" />
+    <xacro:include filename="$(find tiguan_description)/urdf/sensors/sonar_front.xacro" />
+    <xacro:include filename="$(find tiguan_description)/urdf/sensors/sonar_front_left.xacro" />
+    <xacro:include filename="$(find tiguan_description)/urdf/sensors/sonar_front_right.xacro" />
+    <xacro:include filename="$(find tiguan_description)/urdf/sensors/sonar_back_left.xacro" />
+    <xacro:include filename="$(find tiguan_description)/urdf/sensors/sonar_back_right.xacro" />
+
+    <!-- 3d lidar -->
+    <joint name="velodyne_joint" type="floating">
+        <origin xyz="0 0.3 1.65" rpy="0 0 0" />
+        <parent link="base_link"/>
+        <child link="velodyne_base_link"/>
+    </joint>
+    <xacro:VLP-16 name="velodyne"/>
+    
+    <!-- 2d lidar -->
+    <joint name="laser_joint" type="floating">
+        <origin xyz="0 0.3 1.65" rpy="0 0 0" />
+        <parent link="base_link"/>
+        <child link="laser_link"/>
+    </joint>
+    <xacro:rplidar prefix="laser"/>
+
+    <!-- Camera -->
+    <joint name="cam_front_joint" type="floating">
+        <origin xyz="0 -0.2 1.65" rpy="0 0 -1.57" />
+        <parent link="base_link"/>
+        <child link="cam_front_link"/>
+    </joint>
+    <xacro:cam_front prefix="cam_front"/>
+
+    <joint name="cam_front_left_joint" type="floating">
+        <origin xyz="0.3 -0.2 1.65" rpy="0 0 -0.785" />
+        <parent link="base_link"/>
+        <child link="cam_front_left_link"/>
+    </joint>
+    <xacro:cam_front_left prefix="cam_front_left"/>
+
+
+    <joint name="cam_front_right_joint" type="floating">
+        <origin xyz="-0.3 -0.2 1.65" rpy="0 0 -2.355" />
+        <parent link="base_link"/>
+        <child link="cam_front_right_link"/>
+    </joint>
+    <xacro:cam_front_right prefix="cam_front_right"/>
+
+
+    <joint name="cam_back_joint" type="floating">
+        <origin xyz="0 1.6 1.63" rpy="0 0 1.57" />
+        <parent link="base_link"/>
+        <child link="cam_back_link"/>
+    </joint>
+    <xacro:cam_back prefix="cam_back"/>
+
+
+    <joint name="cam_back_left_joint" type="floating">
+        <origin xyz="0.4 0.25 1.65" rpy="0 0 0.5" />
+        <parent link="base_link"/>
+        <child link="cam_back_left_link"/>
+    </joint>
+    <xacro:cam_back_left prefix="cam_back_left"/>
+
+
+    <joint name="cam_back_right_joint" type="floating">
+        <origin xyz="-0.4 0.25 1.65" rpy="0 0 2.64" />
+        <parent link="base_link"/>
+        <child link="cam_back_right_link"/>
+    </joint>
+    <xacro:cam_back_right prefix="cam_back_right"/>
+
+    <!-- sonar -->
+    <joint name="sonar_front_joint" type="floating">
+        <origin xyz="0 -2.25 0.9" rpy="0 0 -1.57" />
+        <parent link="base_link"/>
+        <child link="sonar_front_link"/>
+    </joint>
+    <xacro:sonar_front prefix="sonar_front"/>
+
+    <joint name="sonar_front_left_joint" type="floating">
+        <origin xyz="0.9 -1 0.9" rpy="0 0 0" />
+        <parent link="base_link"/>
+        <child link="sonar_front_left_link"/>
+    </joint>
+    <xacro:sonar_front_left prefix="sonar_front_left"/>
+
+    <joint name="sonar_front_right_joint" type="floating">
+        <origin xyz="-0.9 -1 0.9" rpy="0 0 3.14" />
+        <parent link="base_link"/>
+        <child link="sonar_front_right_link"/>
+    </joint>
+    <xacro:sonar_front_right prefix="sonar_front_right"/>
+
+    <joint name="sonar_back_left_joint" type="floating">
+        <origin xyz="0.4 2.25 0.9" rpy="0 0 1.57" />
+        <parent link="base_link"/>
+        <child link="sonar_back_left_link"/>
+    </joint>
+    <xacro:sonar_back_left prefix="sonar_back_left"/>
+
+    <joint name="sonar_back_right_joint" type="floating">
+        <origin xyz="-0.4 2.25 0.9" rpy="0 0 1.57" />
+        <parent link="base_link"/>
+        <child link="sonar_back_right_link"/>
+    </joint>
+    <xacro:sonar_back_right prefix="sonar_back_right"/>
+
+</robot>

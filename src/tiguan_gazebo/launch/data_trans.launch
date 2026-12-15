@@ -1,0 +1,16 @@
+<launch>
+
+	<!-- 运行rosbridge_server -->
+	<include file="$(find rosbridge_server)/launch/rosbridge_websocket.launch"/>
+	<!-- 运行tf2_web_republisher节点 -->
+	<node name="tf2_web_republisher" pkg="tf2_web_republisher" type="tf2_web_republisher"/> 
+	<!-- 运行rosapi节点-->
+	<node name="ros_api" pkg="rosapi" type="rosapi_node"/> 
+	<!-- 运行web_video_server节点-->
+	<node name="web_video_server" pkg="web_video_server" type="web_video_server"/> 
+	<!-- 运行laser2pc节点-->
+	<node name="laserscan_to_pointcloud" pkg="tiguan_gazebo" type="laser2pc.py"/> 
+	<!-- 运行change_model节点-->
+	<node name="change_model" pkg="tiguan_gazebo" type="change_model.py"/> 
+
+</launch>
