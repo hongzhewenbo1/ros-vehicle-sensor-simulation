@@ -3,6 +3,8 @@
 Bachelor's thesis project at TU Berlin (DAI-Labor, 2022):
 **"Development of an UI for an Optimal Sensor Positioning for Autonomous Vehicles"**
 
+📄 Thesis: [docs/bachelor-thesis.pdf](docs/bachelor-thesis.pdf)
+
 A Gazebo simulation of a car equipped with cameras, LiDAR, ultrasonic sensors and an IMU, plus a browser UI that connects to ROS over WebSockets. In the UI you can switch the vehicle model, choose a sensor and view its live data (camera stream, point cloud, range readings), to compare sensor set-ups before building them into a real vehicle.
 
 ## Architecture
